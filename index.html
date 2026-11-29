@@ -27,6 +27,14 @@ p{margin:6px 0}
 .roomcode{font:800 44px var(--cond);letter-spacing:10px;text-align:center;color:var(--ac2);padding:8px 0;user-select:all}
 .sum{margin:8px 0 12px;padding-left:22px;line-height:1.5}.sum li{margin:6px 0}
 .fsb{position:fixed;right:10px;bottom:10px;z-index:60;width:40px;height:40px;border-radius:50%;border:1px solid var(--ac2);background:rgba(15,11,22,.8);color:#fff;font-size:20px;cursor:pointer;opacity:.75}
+.iconbox{margin:10px 0 14px;padding:12px;border:1px solid var(--ac2);border-radius:14px;background:rgba(15,11,22,.55)}
+.icg2{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.icb{background:none;border:2px solid transparent;border-radius:14px;padding:4px;color:inherit;font:600 12px var(--cond);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px}
+.icb.on{border-color:var(--ac2);background:rgba(255,200,61,.12)}
+.icp{width:60px;height:60px;border-radius:15px;background:linear-gradient(160deg,#ff3d7f,#7832c8);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.icf{width:42px;height:42px;border-radius:50%;object-fit:cover;border:2px solid #ffc83d;background:#fff}
+.icg{width:48px;height:48px;object-fit:contain}
+.how{margin-top:10px;font-size:13.5px;line-height:1.5}.how summary{cursor:pointer;font-weight:700;color:var(--ac2)}
 .menu{display:flex;flex-direction:column;gap:12px;margin-top:20px}
 .menu .btn{padding:16px;font-size:20px}
 .sub{font:400 13px system-ui;text-transform:none;letter-spacing:0;opacity:.85;display:block}
@@ -985,7 +993,7 @@ function replayGame(cfg,seed,log){seedRng(seed);const G=newGame(cfg);for(const a
 
 // ===== UI =====
 const KEY="delicatessen.stats.v2";const OLDKEY="primafila.stats.v2";const MESI=["Marzo","Aprile","Maggio","Giugno","Luglio","Agosto","Settembre","Ottobre"];
-let S={hp:{},hpN:{},dn:{},attP:{},attN:{},occP:{},occN:{},screen:"intro",net:null,on:{name:lsGet("dlc_name",""),n:2,code:""},G:null,modal:null,pw:{},toast:"",setup:{n:2,cpu:[false,true,true,true],ch:["","","",""],err:""},confirmReset:false,rsum:false,notif:lsGet("dlc_notif","")==="1",msg:"",stats:null,timer:null};
+let S={hp:{},hpN:{},dn:{},attP:{},attN:{},occP:{},occN:{},screen:"intro",net:null,on:{name:lsGet("dlc_name",""),n:2,code:""},G:null,modal:null,pw:{},toast:"",setup:{n:2,cpu:[false,true,true,true],ch:["","","",""],err:""},confirmReset:false,rsum:false,icon:lsGet("dlc_icon",""),notif:lsGet("dlc_notif","")==="1",msg:"",stats:null,timer:null};
 function emptyStats(){return {a1:{v:0,p:0,d:0},a2:{v:0,p:0,d:0},a3:{v:0,p:0,d:0}};}
 function validStats(s){
   if(!s||typeof s!=="object")return false;
@@ -1078,7 +1086,7 @@ function runDie(){
   const fin=d.getAttribute("data-v"),cls=d.getAttribute("data-cls");
   let n=0;const iv=setInterval(()=>{d.textContent=1+Math.floor(Math.random()*6);n++;if(n>=14){clearInterval(iv);d.textContent=fin;d.classList.remove("roll");d.classList.add(cls);const r=document.getElementById("dres"),b=document.getElementById("dnext");if(r)r.style.visibility="visible";if(b)b.style.visibility="visible";}},90);
 }
-const VERSION="1.1";
+const VERSION="1.2";
 const CREDIT=`<div class="credit" title="Versione del gioco e autore">Gioco di Daniele Radavero · v${VERSION}</div>`;
 function introHTML(){
   return `<div class="intro"><div class="kick" style="font:700 13px var(--cond);letter-spacing:4px;color:var(--ac2);text-transform:uppercase">Stagione concerti</div><h1>DELICATESSEN</h1>
@@ -1095,8 +1103,44 @@ function playHTML(){
   <button class="btn sec" title="Due round simulati passo passo: concerti, negozio con effetti, prevendita." onclick="UI.tut()">Tutorial · 2 round simulati</button>
   <button class="btn sec" title="Il regolamento illustrato" onclick="UI.go('rules')">Come si gioca</button></div>`;
 }
+
+// ===== ICONA DELL'APP =====
+const ICONS=Object.keys(CH).map(k=>({k:k,n:CH[k].n,t:"av"})).concat([{k:"alice",n:"Alice",t:"fr"},{k:"sara",n:"Sara",t:"fr"}]);
+function iconSrc(ic){return ic.t==="av"?AV[ic.k]:FRIMG[ic.k];}
+function iconDraw(ic,size){return new Promise(res=>{
+  const im=new Image();im.onload=()=>{
+    const c=document.createElement("canvas");c.width=c.height=size;const x=c.getContext("2d");
+    const g=x.createLinearGradient(0,0,size,size);g.addColorStop(0,"#ff3d7f");g.addColorStop(1,"#7832c8");x.fillStyle=g;x.fillRect(0,0,size,size);
+    if(ic.t==="av"){const r=size*.36;x.save();x.beginPath();x.arc(size/2,size/2,r,0,7);x.closePath();x.clip();x.fillStyle="#fff";x.fillRect(0,0,size,size);
+      const sc=Math.max(2*r/im.width,2*r/im.height);x.drawImage(im,size/2-im.width*sc/2,size/2-im.height*sc/2,im.width*sc,im.height*sc);x.restore();
+      x.lineWidth=size*.02;x.strokeStyle="#ffc83d";x.beginPath();x.arc(size/2,size/2,r,0,7);x.stroke();}
+    else{const box=size*.74;const sc=Math.min(box/im.width,box/im.height);x.drawImage(im,size/2-im.width*sc/2,size/2-im.height*sc/2,im.width*sc,im.height*sc);}
+    res(c.toDataURL("image/png"));};
+  im.onerror=()=>res("");im.src=iconSrc(ic);});}
+async function applyIcon(k){
+  const ic=ICONS.find(i=>i.k===k)||ICONS[0];
+  const [a,b,c]=await Promise.all([iconDraw(ic,180),iconDraw(ic,192),iconDraw(ic,512)]);
+  if(!a)return;
+  const head=document.head;
+  head.querySelectorAll('link[data-dlc]').forEach(l=>l.remove());
+  const add=(rel,href,extra)=>{const l=document.createElement("link");l.rel=rel;l.href=href;l.setAttribute("data-dlc","1");if(extra)for(const q in extra)l.setAttribute(q,extra[q]);head.appendChild(l);};
+  add("apple-touch-icon",a);add("icon",b,{type:"image/png"});
+  const man={name:"DELICATESSEN",short_name:"Delicatessen",start_url:location.href.split("#")[0],scope:location.href.split("#")[0].replace(/[^\/]*$/,""),display:"standalone",orientation:"portrait",background_color:"#0f0b16",theme_color:"#0f0b16",icons:[{src:b,sizes:"192x192",type:"image/png",purpose:"any maskable"},{src:c,sizes:"512x512",type:"image/png",purpose:"any maskable"}]};
+  try{add("manifest",URL.createObjectURL(new Blob([JSON.stringify(man)],{type:"application/manifest+json"})));}catch(e){}
+}
+function iconBox(){
+  const sel=S.icon||ICONS[0].k;
+  const thumb=ic=>`<button class="icb ${ic.k===sel?"on":""}" onclick="UI.setIcon('${ic.k}')" title="Scegli ${esc(ic.n)} come icona dell'app"><span class="icp">${ic.t==="av"?`<img src="${AV[ic.k]}" alt="" class="icf">`:`<img src="${FRIMG[ic.k]}" alt="" class="icg">`}</span><span>${esc(ic.n)}</span></button>`;
+  return `<div class="iconbox"><h3 style="margin:0 0 4px">🎨 L'icona della tua app</h3>
+  <p class="mu" style="font-size:13px;margin:0 0 8px">Scegli la faccia da mettere sulla schermata Home, <b>poi</b> installa l'app qui sotto. Per cambiarla dopo, disinstalla e reinstalla.</p>
+  <div class="icg2">${ICONS.map(thumb).join("")}</div>
+  <details class="how" ${S.howOpen?"open":""} ontoggle="S.howOpen=this.open"><summary title="Come installare l'app sul telefono">Come installarla sul telefono</summary>
+  <p><b>Android (Chrome)</b><br>1. Apri il link del gioco in Chrome.<br>2. Tocca il menu ⋮ in alto a destra.<br>3. Scegli <b>Installa app</b> (o <b>Aggiungi a schermata Home</b>) e conferma.</p>
+  <p><b>iPhone e iPad (Safari)</b><br>1. Apri il link del gioco in Safari.<br>2. Tocca il tasto <b>Condividi</b> (il quadrato con la freccia).<br>3. Scegli <b>Aggiungi alla schermata Home</b> e tocca Aggiungi.</p>
+  <p class="mu" style="font-size:12px">Prima scegli l'icona, poi installa: viene salvata nel momento dell'installazione. L'app si apre a schermo intero, senza barra del browser.</p></details></div>`;
+}
 function protHTML(){
-  return `<div class="back"><button class="btn sec sm" onclick="UI.go('home')">← Indietro</button></div><h2>I protagonisti</h2><div class="prl">`+Object.keys(CH).map(k=>`<div class="prc" title="${esc(CH[k].n+": "+CH[k].pw+". "+CH[k].df)}">${avh(k,84)}<b>${esc(CH[k].n)}</b><div class="prt"><span title="Il suo tratto speciale">✨ ${esc(CH[k].pw)}</span><span title="Il suo difetto">⚠️ ${esc(CH[k].df)}</span></div><i class="pri" title="Parola della chat">${esc(IRO[k])}</i></div>`).join("")+`</div>`;
+  return `<div class="back"><button class="btn sec sm" onclick="UI.go('home')">← Indietro</button></div><h2>I protagonisti</h2>${iconBox()}<div class="prl">`+Object.keys(CH).map(k=>`<div class="prc" title="${esc(CH[k].n+": "+CH[k].pw+". "+CH[k].df)}">${avh(k,84)}<b>${esc(CH[k].n)}</b><div class="prt"><span title="Il suo tratto speciale">✨ ${esc(CH[k].pw)}</span><span title="Il suo difetto">⚠️ ${esc(CH[k].df)}</span></div><i class="pri" title="Parola della chat">${esc(IRO[k])}</i></div>`).join("")+`</div>`;
 }
 function amiciHTML(){
   return `<div class="back"><button class="btn sec sm" onclick="UI.go('home')">← Indietro</button></div><h2>Gli amici</h2><p class="mu" style="font-size:13px">Si pescano nello spazio Amico: ne peschi 2 e ne tieni 1.</p><div class="prl">`+Object.keys(FR).map(f=>`<div class="prc" title="${esc(FR[f].n+": "+FR[f].d)}">${frArt(f,84)}<b>${esc(FR[f].n)}</b><div class="prt"><span>${esc(FR[f].d)}</span></div></div>`).join("")+`</div>`;
@@ -1696,6 +1740,7 @@ function DO(a){if(S.net&&S.log)return netDO(a);const r=applyAct(S.G,a);if(r.ok!=
 const UI={
   mt(k){S.mt=k;render();},
   ms(v){S.ms=v;render();},
+  setIcon(k){S.icon=k;lsSet("dlc_icon",k);applyIcon(k);render();},
   toggleSum(){S.rsum=!S.rsum;render();},
   fs(){const d=document,e=d.documentElement;try{if(d.fullscreenElement||d.webkitFullscreenElement){(d.exitFullscreen||d.webkitExitFullscreen).call(d);return;}const f=e.requestFullscreen||e.webkitRequestFullscreen;if(!f){S.toast="Schermo intero non disponibile qui. Su iPhone: Condividi → Aggiungi a Home.";render();return;}Promise.resolve(f.call(e)).catch(()=>{S.toast="Schermo intero non disponibile qui.";render();});}catch(x){S.toast="Schermo intero non disponibile qui.";render();}},
   go(s){if(s==="setup")S.setup.ch=["","","",""];S.tut=null;S.screen=s;S.modal=null;S.msg="";S.msg2="";S.confirmReset=false;if(s!=="game"){clearTimeout(S.timer);}render();window.scrollTo(0,0);},
@@ -1778,7 +1823,7 @@ const UI={
     S.stats=s;saveStats();S.msg2="Fatto: statistiche ripristinate.";S.msg2ok=true;render();
   }
 };
-window.UI=UI;window.ON=ON;
+window.UI=UI;window.ON=ON;applyIcon(S.icon||ICONS[0].k);
 {const b=document.createElement("button");b.className="fsb";b.textContent="⛶";b.title="Schermo intero";b.setAttribute("aria-label","Schermo intero");b.onclick=()=>UI.fs();document.body.appendChild(b);}
 {const m=/[#&?]r=([A-Za-z0-9]{5})/.exec(location.hash||"");if(m){S.on.code=m[1].toUpperCase();S.screen="online";}}
 render();
