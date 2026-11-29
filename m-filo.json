@@ -1,0 +1,26 @@
+{
+ "id": "./",
+ "name": "DELICATESSEN",
+ "short_name": "Delicatessen",
+ "description": "Gioco di Daniele Radavero",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "orientation": "portrait",
+ "background_color": "#0f0b16",
+ "theme_color": "#0f0b16",
+ "icons": [
+  {
+   "src": "i-filo.png",
+   "sizes": "192x192 512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "i-filo.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

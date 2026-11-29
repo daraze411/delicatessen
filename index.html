@@ -1086,7 +1086,7 @@ function runDie(){
   const fin=d.getAttribute("data-v"),cls=d.getAttribute("data-cls");
   let n=0;const iv=setInterval(()=>{d.textContent=1+Math.floor(Math.random()*6);n++;if(n>=14){clearInterval(iv);d.textContent=fin;d.classList.remove("roll");d.classList.add(cls);const r=document.getElementById("dres"),b=document.getElementById("dnext");if(r)r.style.visibility="visible";if(b)b.style.visibility="visible";}},90);
 }
-const VERSION="1.2";
+const VERSION="1.3";
 const CREDIT=`<div class="credit" title="Versione del gioco e autore">Gioco di Daniele Radavero · v${VERSION}</div>`;
 function introHTML(){
   return `<div class="intro"><div class="kick" style="font:700 13px var(--cond);letter-spacing:4px;color:var(--ac2);text-transform:uppercase">Stagione concerti</div><h1>DELICATESSEN</h1>
@@ -1126,7 +1126,8 @@ async function applyIcon(k){
   const add=(rel,href,extra)=>{const l=document.createElement("link");l.rel=rel;l.href=href;l.setAttribute("data-dlc","1");if(extra)for(const q in extra)l.setAttribute(q,extra[q]);head.appendChild(l);};
   add("apple-touch-icon",a);add("icon",b,{type:"image/png"});
   const man={name:"DELICATESSEN",short_name:"Delicatessen",start_url:location.href.split("#")[0],scope:location.href.split("#")[0].replace(/[^\/]*$/,""),display:"standalone",orientation:"portrait",background_color:"#0f0b16",theme_color:"#0f0b16",icons:[{src:b,sizes:"192x192",type:"image/png",purpose:"any maskable"},{src:c,sizes:"512x512",type:"image/png",purpose:"any maskable"}]};
-  try{add("manifest",URL.createObjectURL(new Blob([JSON.stringify(man)],{type:"application/manifest+json"})));}catch(e){}
+  if(/^https?:$/.test(location.protocol)&&!/claude\.ai|claudeusercontent|anthropic/.test(location.host)){add("manifest",new URL("m-"+ic.k+".json",location.href.split("#")[0]).href);}
+  else{try{add("manifest",URL.createObjectURL(new Blob([JSON.stringify(man)],{type:"application/manifest+json"})));}catch(e){}}
 }
 function iconBox(){
   const sel=S.icon||ICONS[0].k;
@@ -1824,6 +1825,7 @@ const UI={
   }
 };
 window.UI=UI;window.ON=ON;applyIcon(S.icon||ICONS[0].k);
+try{if(/^https:$/.test(location.protocol)&&"serviceWorker" in navigator&&!/claude\.ai|claudeusercontent|anthropic/.test(location.host))navigator.serviceWorker.register("sw.js").catch(()=>{});}catch(e){}
 {const b=document.createElement("button");b.className="fsb";b.textContent="⛶";b.title="Schermo intero";b.setAttribute("aria-label","Schermo intero");b.onclick=()=>UI.fs();document.body.appendChild(b);}
 {const m=/[#&?]r=([A-Za-z0-9]{5})/.exec(location.hash||"");if(m){S.on.code=m[1].toUpperCase();S.screen="online";}}
 render();
