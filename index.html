@@ -1086,7 +1086,7 @@ function runDie(){
   const fin=d.getAttribute("data-v"),cls=d.getAttribute("data-cls");
   let n=0;const iv=setInterval(()=>{d.textContent=1+Math.floor(Math.random()*6);n++;if(n>=14){clearInterval(iv);d.textContent=fin;d.classList.remove("roll");d.classList.add(cls);const r=document.getElementById("dres"),b=document.getElementById("dnext");if(r)r.style.visibility="visible";if(b)b.style.visibility="visible";}},90);
 }
-const VERSION="1.3";
+const VERSION="1.4";
 const CREDIT=`<div class="credit" title="Versione del gioco e autore">Gioco di Daniele Radavero · v${VERSION}</div>`;
 function introHTML(){
   return `<div class="intro"><div class="kick" style="font:700 13px var(--cond);letter-spacing:4px;color:var(--ac2);text-transform:uppercase">Stagione concerti</div><h1>DELICATESSEN</h1>
@@ -1333,7 +1333,10 @@ function gameHTML(){
     h+=`</div><div style="margin-top:6px">`+(v.discs.length?`<div class="strip">`+v.discs.map((d,k)=>sleeve(d,null,"sm"+(k>=(S.dn[v.i]===undefined?v.discs.length:S.dn[v.i])?" pop":""),false)).join("")+`</div>`:`<span class="mu">Nessun disco.</span>`)+`</div>`;
   }
   h+=`<h2>Cosa è successo</h2><div class="log" title="Il racconto di cosa è successo nel mese">`+(G.mlog.length?G.mlog.slice().reverse().map(x=>`<div>${esc(x)}</div>`).join(""):`<span class="mu">Il mese è appena iniziato.</span>`)+`</div>`;
-  if(G.phase==="turn"&&!c.cpu&&!S.modal){
+  if(S.net&&G.phase==="turn"&&!S.modal&&c.i!==S.net.me){
+    h+=`<div class="bar"><div class="in">${S.toast?`<div class="toast">${esc(S.toast)}</div>`:""}${hudHTML(v,"hud2")}<span class="mu" style="width:100%;text-align:center">${esc(v.name)} (tu): ${v.pawns} pedin${v.pawns===1?"a":"e"} · tocca a ${esc(c.name)}</span></div></div>`;
+  }
+  if(G.phase==="turn"&&!c.cpu&&!S.modal&&(!S.net||c.i===S.net.me)){
     const pw=c.pawns;const ex=k=>o[k]?` (−${o[k]}€)`:"";
     h+=`<div class="bar"><div class="in">${S.toast?`<div class="toast">${esc(S.toast)}</div>`:""}${hudHTML(c,"hud2")}<span class="mu" style="width:100%;text-align:center">${esc(c.name)}: ${pw} pedin${pw===1?"a":"e"}${c.concert?((c.ch==="sando"&&!c.concert2)?" · puoi fare un altro concerto vicino":" · concerto già scelto"):" · tocca un evento per andarci"}</span>
     <button title="Guadagni euro: il primo prende 3 €, il secondo 2 €, gli altri 1 €." class="btn sm" ${c.used.lavoro?"disabled":""} onclick="UI.act('lavoro')">Lavoro +${lavoroPay(G,c)}€</button>
