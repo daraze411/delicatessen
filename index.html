@@ -602,8 +602,7 @@ function preview(G,p,ev,frIds,merch,pen){
   const mine=ev.reserved[p.i]!==undefined;
   const second=!!(mine&&G.players.some(q=>q.i!==p.i&&((q.concert&&q.concert.uid===ev.uid)||(q.concert2&&q.concert2.uid===ev.uid))));if(second&&!pen)fees+=1;
   const full=!mine&&occupied(G,ev,p.i)>=ev.posti;
-  if(full&&p.ch==="dani"&&ids.length){r.err="Ti unisci a un evento già pieno: Dani non può portare amici";return r;}
-  if(full&&p.ch!=="steo"&&p.ch!=="dani"){r.err="ESAURITO: il posto è già preso. Ci puoi andare solo se l'hai prenotato in prevendita il mese prima";return r;}
+  if(full&&p.ch!=="steo"){r.err="ESAURITO: il posto è già preso. Ci puoi andare solo se l'hai prenotato in prevendita il mese prima";return r;}
   const bag=false;
   let pawns=Math.min(2,ev.pedine+xp+(bag?1:0));
   if(p.ch==="seba"&&ev.zona>=3)fees+=SEBA_FEE;
@@ -1132,7 +1131,7 @@ function runDie(){
   const fin=d.getAttribute("data-v"),cls=d.getAttribute("data-cls");
   let n=0;const iv=setInterval(()=>{d.textContent=1+Math.floor(Math.random()*6);n++;if(n>=14){clearInterval(iv);d.textContent=fin;d.classList.remove("roll");d.classList.add(cls);const r=document.getElementById("dres"),b=document.getElementById("dnext");if(r)r.style.visibility="visible";if(b)b.style.visibility="visible";}},90);
 }
-const VERSION="1.15";
+const VERSION="1.16";
 const CREDIT=`<div class="credit" title="Versione del gioco e autore">Gioco di Daniele Radavero · v${VERSION}</div>`;
 function introHTML(){
   return `<div class="intro"><div class="kick" style="font:700 13px var(--cond);letter-spacing:4px;color:var(--ac2);text-transform:uppercase">Stagione concerti</div><h1>DELICATESSEN</h1>
@@ -1344,7 +1343,7 @@ function evCard(G,ev,isNext,canAct){
   <div class="main">${LOGOS[ev.id]?`<div class="evbox ${LOGOPL[ev.id]==="l"?"lt":"dk"}" title="${esc(ev.name)}"><img class="evlogo" src="${LOGOS[ev.id]}" alt="${esc(ev.name)}"></div>`:(COVERBG[ev.id]?`<div class="evbox pic cv" style="background-color:${COVERBG[ev.id]};background-image:url(${PHOTOS[ev.id]})" title="${esc(ev.name)}"></div>`:PHOTOS[ev.id]?`<div class="evn" title="${esc(ev.name)}">${esc(ev.name)}</div>`:`<div class="evbox ph" data-s="${SYM[(ev.sym||["vi"])[0]]}" title="${esc(ev.name)}"><div class="evn">${esc(ev.name)}</div></div>`)}
   <div class="meta" title="Pedine da mandare · costo del biglietto · zona della città (più è lontana, più costa in pedine) · posti disponibili.">${dots(ev.pedine)} · ${ev.costo} € · zona ${ev.zona} · ${ev.posti===1?"posto unico":"posti per tutti"}${full?" · PIENO":(att.length?(ev.posti===1?"":" · posto +1 €"):"")}</div>
   <div class="tags">${tags(ev)}</div>${who?`<div class="who">${who}</div>`:""}</div>
-  ${full?`<div class="soldout ${res.length?"wide":""}" title="Tutti i posti sono già presi: per andarci serve la prevendita prenotata il mese prima.">${res.length?"ESAURITO. ACCESSO SOLO CON PREVENDITA":"ESAURITO"}</div>`:""}
+  ${full?`<div class="soldout ${res.length?"wide":""}" title="Tutti i posti sono già presi: per andarci serve la prevendita prenotata il mese prima (solo Steone entra comunque).">${res.length?"ESAURITO. ACCESSO SOLO CON PREVENDITA":"ESAURITO"}</div>`:""}
   <div class="stub" title="Punti che questo concerto vale a fine partita."><div class="big">${ev.punti}</div><div class="lab">punti</div><div class="typ">${ev.tipo}</div></div></div>`;
 }
 function gameHTML(){
