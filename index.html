@@ -848,12 +848,12 @@ function doOrganizza(G,pi){
   const p=G.players[pi];
   if(p.ch!=="vigne"||p.orgUsed||p.pawns<1)return {ok:false,err:"Non disponibile"};
   p.pawns-=1;p.orgUsed=true;
-  const s={base:2,f:0,m:0,b:0,adj:0};let note="";
+  const s={base:2,f:0,m:0,b:0,adj:0};let note="";let imx=null;
   const d=1+rnd(6);G.lastDie=d;
-  if(d<=2){const im=IMPC[rnd(IMPC.length)];im.fn(G,p,s,G.mlog);note=" (dado "+d+": IMPREVISTO «"+im.n+"» — "+im.d+")";}
+  if(d<=2){const im=IMPC[rnd(IMPC.length)];imx={n:im.n,d:im.d};im.fn(G,p,s,G.mlog);note=" (dado "+d+": IMPREVISTO «"+im.n+"» — "+im.d+")";}
   const tot=Math.max(0,s.base+s.f+s.m+s.b+s.adj);
   p.points+=tot;
-  const bn=gagBand(G);G.lastGag={band:bn,tot:tot,die:G.lastDie};
+  const bn=gagBand(G);G.lastGag={band:bn,tot:tot,die:G.lastDie,im:imx};
   logn(G,p.name+" organizza una serata in cantina: ha ingaggiato una band che suona tipo "+bn+". +"+tot+" punti"+note+".");
   afterAction(G);return {ok:true};
 }
@@ -1132,7 +1132,7 @@ function runDie(){
   const fin=d.getAttribute("data-v"),cls=d.getAttribute("data-cls");
   let n=0;const iv=setInterval(()=>{d.textContent=1+Math.floor(Math.random()*6);n++;if(n>=14){clearInterval(iv);d.textContent=fin;d.classList.remove("roll");d.classList.add(cls);const r=document.getElementById("dres"),b=document.getElementById("dnext");if(r)r.style.visibility="visible";if(b)b.style.visibility="visible";}},90);
 }
-const VERSION="1.14";
+const VERSION="1.15";
 const CREDIT=`<div class="credit" title="Versione del gioco e autore">Gioco di Daniele Radavero · v${VERSION}</div>`;
 function introHTML(){
   return `<div class="intro"><div class="kick" style="font:700 13px var(--cond);letter-spacing:4px;color:var(--ac2);text-transform:uppercase">Stagione concerti</div><h1>DELICATESSEN</h1>
@@ -1485,7 +1485,7 @@ function modalHTML0(){
   }
   if(m.type==="gag"){
     const g=G.lastGag||{band:"?",tot:0};
-    return `<div class="modalbg"><div class="modal" style="text-align:center"><div style="font-size:42px">🎸</div><h3>Serata in cantina!</h3><div id="die" class="die roll" data-v="${g.die||1}" data-cls="${(g.die||6)<=2?"hit":"ok"}" title="Dado: con 1 o 2 scatta un imprevisto.">?</div><div id="dres" style="visibility:hidden"><span class="mu">${(g.die||6)<=2?"Imprevisto!":"Nessun imprevisto."}</span></div><p class="mu">Vigne ha ingaggiato una band che suona tipo</p><div class="gagl">${esc(g.band)}</div><p style="margin-top:10px"><b>+${g.tot} punti</b></p><button class="btn" id="dnext" style="visibility:hidden" onclick="UI.closeCpu()">Che serata!</button></div></div>`;
+    return `<div class="modalbg"><div class="modal" style="text-align:center"><div style="font-size:42px">🎸</div><h3>Serata in cantina!</h3><div id="die" class="die roll" data-v="${g.die||1}" data-cls="${(g.die||6)<=2?"hit":"ok"}" title="Dado: con 1 o 2 scatta un imprevisto.">?</div><div id="dres" style="visibility:hidden"><span class="mu">${(g.die||6)<=2?"Imprevisto!":"Nessun imprevisto."}</span>${g.im?`<p style="margin:6px 0 2px"><b>${esc(g.im.n)}</b><br><span class="mu">${esc(g.im.d)}</span></p>`:""}</div><p class="mu">Vigne ha ingaggiato una band che suona tipo</p><div class="gagl">${esc(g.band)}</div><p style="margin-top:10px"><b>+${g.tot} punti</b></p><button class="btn" id="dnext" style="visibility:hidden" onclick="UI.closeCpu()">Che serata!</button></div></div>`;
   }
   if(m.type==="sac"){
     const p=cur(G);
