@@ -340,7 +340,7 @@ const EV_DEFS=[
 {id:37,name:"Nine Inch Nails",tipo:"Speciale",zona:3,pedine:2,posti:2,costo:4,punti:10,merch:1,imp:1,fx:[]},
 {id:18,name:"The Armed",tipo:"Speciale",zona:2,pedine:2,posti:2,costo:2,punti:8,storia:1,imp:1,fx:[]},
 {id:19,name:"Maruja",tipo:"Speciale",zona:1,pedine:1,posti:2,costo:2,punti:4,fx:["freeDisc"]},
-{id:20,name:"Cult of Luna + Julie Christmas",tipo:"Speciale",zona:2,pedine:1,posti:1,costo:0,punti:5,fx:["needFriend"]}
+{id:20,name:"Cult of Luna + Julie Christmas",tipo:"Speciale",zona:2,pedine:1,posti:1,costo:2,punti:5,fx:["needFriend"]}
 ];
 const SYM={sk:"💀",vi:"💿",gu:"🎸",sp:"📌"};
 const SYM_NAME={sk:"Teschio",vi:"Vinile",gu:"Chitarra",sp:"Spilla"};
@@ -1121,7 +1121,7 @@ function runDie(){
   const fin=d.getAttribute("data-v"),cls=d.getAttribute("data-cls");
   let n=0;const iv=setInterval(()=>{d.textContent=1+Math.floor(Math.random()*6);n++;if(n>=14){clearInterval(iv);d.textContent=fin;d.classList.remove("roll");d.classList.add(cls);const r=document.getElementById("dres"),b=document.getElementById("dnext");if(r)r.style.visibility="visible";if(b)b.style.visibility="visible";}},90);
 }
-const VERSION="1.8";
+const VERSION="1.9";
 const CREDIT=`<div class="credit" title="Versione del gioco e autore">Gioco di Daniele Radavero · v${VERSION}</div>`;
 function introHTML(){
   return `<div class="intro"><div class="kick" style="font:700 13px var(--cond);letter-spacing:4px;color:var(--ac2);text-transform:uppercase">Stagione concerti</div><h1>DELICATESSEN</h1>
@@ -1241,7 +1241,7 @@ function rulesHTML(){
    <p>📖 <b>Storia</b>: +2 punti in più se hai almeno 1 Routine.</p>`)}
   ${sec("🧩","Dove metti le pedine",`<div class="spcs">${SP.map(x=>`<div class="spc" title="${esc(x[2])}"><div class="spi">${x[0]}</div><b>${x[1]}</b><span class="spn">${x[2]}</span></div>`).join("")}</div>
    <p>Ogni pedina già su Negozio, Amico, Soffitta o Prevendita costa <b>1 € in più</b> a chi arriva dopo.</p>`)}
-  ${sec("🎫","Prevendita",`<p>Prenoti un concerto del mese dopo pagando <b>metà costo + 1 €</b> di diritti. Il posto è tuo anche se poi si esaurisce.</p><div class="cmp"><div>${evCard(G,ev2,true,false)}</div><div class="big2"><p>🔖 = posto prenotato.</p><p>Funziona sempre allo stesso modo. Se quando arrivi c'è già qualcuno, sei il <b>secondo</b>: paghi 1 € di penalità oppure perdi 1 punto. Il concerto resta uno solo al mese.</p></div></div>`)}
+  ${sec("🎫","Prevendita",`<p>Prenoti un concerto del mese dopo (non uno vicino: lì c'è posto per tutti) pagando <b>metà costo + 1 €</b> di diritti. Il posto è tuo anche se poi si esaurisce.</p><div class="cmp"><div>${evCard(G,ev2,true,false)}</div><div class="big2"><p>🔖 = posto prenotato.</p><p>Funziona sempre allo stesso modo. Se quando arrivi c'è già qualcuno, sei il <b>secondo</b>: paghi 1 € di penalità oppure perdi 1 punto. Il concerto resta uno solo al mese.</p></div></div>`)}
   ${sec("💿","Dischi",`<div class="strip">${mk.map(d=>sleeve(d,d.price,"",false)).join("")}</div><p>Costano 1, 2 o 3 € (mai meno di 1 €). Alcuni hanno un <b>effetto</b> che scatta subito:</p><div class="fxs">${Object.keys(FXS).map(k=>`<span title="${esc(FXD[k])}">${FXS[k]}</span>`).join("")}</div><p class="mu" style="font-size:12.5px">Passa il dito su un effetto per leggerlo.</p>`)}
   ${sec("🔣","Simboli",`<div class="big">💀 💿 🎸 📌</div><p>Concerti e dischi ti danno simboli. Fine partita: ogni gruppo di 4 simboli diversi +2 punti; chi ne ha di più in totale prende un bonus (5, 3, 1, 0). Avere 3 dischi con lo stesso simbolo conta solo se è un obiettivo.</p>`)}
   ${sec("🏚️","Soffitta",`<p>Paghi <b>1 €</b> (più 1 € per ogni pedina già presente) e peschi <b>1 carta</b>. Metà del mazzo è <b>cianfrusaglie</b> (niente). L'altra metà sono <b>cimeli</b>: ognuno ti dà un <b>simbolo</b> o, i più rari, <b>1 punto</b>. I cimeli restano sulla tua plancia e valgono per i set di simboli.</p><div class="sofgrid">${SOFI.map(it=>`<div title="${esc(it.n+": "+(it.sym?SYM_NAME[it.sym]:"1 punto"))}"><img src="${SOFIMG[it.k]}" alt=""><span>${esc(it.n)}</span><b>${it.sym?SYM[it.sym]:"⭐ +1"}</b></div>`).join("")}</div>`)}
