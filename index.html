@@ -370,15 +370,15 @@ col:{n:"Il Collega nuovo",d:"+1 punto e peschi 1 amico",fee:0,xp:0},
 test:{n:"Il Testa Calda",d:"+3 punti, ma porta guai: nei concerti con ⚡ Imprevisto l'imprevisto scatta più facilmente (dado pari o inferiore al costo +1)",fee:0,xp:0},
 tm:{n:"Il Tipo del merch",d:"+1 punto se l'evento ha merch, gratis",fee:0,xp:0},
 cz:{n:"Il Collezionista",d:"Se compri un disco questo mese, rimborso 1 €",fee:0,xp:0},
-sexy:{n:"L'amica sexy",d:"+3 punti, ma le offri da bere: −2 €",fee:2,xp:0},
+sexy:{n:"L'amica sexy",d:"+4 punti, ma le offri da bere: −2 €",fee:2,xp:0},
 alice:{n:"Alice",d:"Scambi un tuo disco con uno di un avversario, anche se lui non è d'accordo",fee:0,xp:0},
 sara:{n:"Sara",d:"Scambi un tuo disco con uno di un avversario, anche se lui non è d'accordo",fee:0,xp:0}
 };
 const CH={
-filo:{n:"Filo",pw:"Parte con 9 € (il più ricco). Prevendita senza pedina e a un terzo del costo (1 al mese)",df:"Offre sempre il giro: ogni concerto lontano, festival o speciale (cioè non vicino) costa 1 € in più"},
+filo:{n:"Filo",pw:"Parte con 9 € (il più ricco). Prevendita senza pedina: gli costa sempre 1 € di biglietto + 1 € di diritti (1 al mese)",df:"Offre sempre il giro: ogni concerto lontano, festival o speciale (cioè non vicino) costa 1 € in più"},
 seba:{n:"Seba",pw:"+2 € a inizio mese dal birrificio (gli altri ne prendono 1)",df:"Parte con 4 € e senza amici. Fa fatica ad andare lontano: gli eventi di zona 3 e 4 costano 2 € in più"},
 sando:{n:"Sandrone",pw:"Può fare un secondo concerto al mese",df:"Parte con 3 €. Il secondo concerto può essere solo uno dei concerti vicini (o uno prenotato in prevendita) e vale 1 punto in meno"},
-steo:{n:"Steone",pw:"Gli amici non gli costano nulla e trova sempre un posto, anche negli eventi già presi. In prevendita non paga i diritti e ha 1 € di sconto",df:"Parte con 4 €"},
+steo:{n:"Steone",pw:"Gli amici non gli costano nulla e trova sempre un posto, anche negli eventi già presi. Ma decide sempre all'ultimo: niente azione Prevendita, e se arriva dopo un altro a un concerto paga 2 € in più",df:"Parte con 4 €"},
 dani:{n:"Dani",pw:"Re del Divano: sul Divano non scarta mai le sue Routine e a fine partita ogni Routine in mano gli vale +1 punto invece di −2",df:"Non ha vantaggi in soldi: le Routine sono il suo gioco"},
 vigne:{n:"Vigne",pw:"Organizza una serata in cantina: +2 punti (1 pedina, 1 volta al mese, non conta come concerto). Tira il dado: con 1 o 2 scatta un imprevisto della serata (può aiutare o costare caro)",df:"Confusionario: gli imprevisti scattano su tutti i suoi concerti"}
 };
@@ -611,7 +611,7 @@ function preview(G,p,ev,frIds,merch,pen){
   const paid=mine?ev.reserved[p.i]:0;
   const m=!!(merch&&ev.merch);
   let sur=0;
-  if(!mine&&G.players.some(q=>q.i!==p.i&&((q.concert&&q.concert.uid===ev.uid)||(q.concert2&&q.concert2.uid===ev.uid))))sur=1;
+  if(!mine&&G.players.some(q=>q.i!==p.i&&((q.concert&&q.concert.uid===ev.uid)||(q.concert2&&q.concert2.uid===ev.uid))))sur=(p.ch==="steo"?2:1);
   const total=Math.max(0,cost-paid)+fees+(m?2:0)+sur;
   Object.assign(r,{second:second,pen:!!(second&&pen),pawns:pawns,cost:cost,fees:fees,total:total,full:bag,merch:m,paid:paid,sur:sur});
   if(pawns>p.pawns){r.err="Servono "+pawns+" pedine (ne hai "+p.pawns+")";return r;}
@@ -690,6 +690,7 @@ function discFx(G,p,d,depth){
   if(k==="ren"){logn(G,p.name+": «"+d.name+"» gli darà 1 € in più all'inizio di ogni mese.");return false;}
   if(k==="tur"){G.extraTurn=p.i;logn(G,p.name+": «"+d.name+"» gli regala un altro turno subito!");return false;}
   if(k==="pre"){
+    if(p.ch==="steo"){logn(G,p.name+": «"+d.name+"» gli darebbe una Prevendita, ma Steone decide sempre all'ultimo: niente.");return false;}
     const el=(G.month<8?G.next:[]).map((e,i)=>[e,i]).filter(x=>x[0].reserved[p.i]===undefined&&x[0].tipo!=="Vicino"&&Math.ceil(x[0].costo/2)+prevRt(p)<=p.money&&x[0].costo>0);
     if(!el.length){const why=G.month>=8?"non ci sono concerti del mese dopo":((G.next.some(e=>e.reserved[p.i]===undefined&&e.tipo!=="Vicino"&&e.costo>0))?"non hai abbastanza euro (servono almeno "+Math.min.apply(null,G.next.filter(e=>e.reserved[p.i]===undefined&&e.tipo!=="Vicino"&&e.costo>0).map(e=>Math.ceil(e.costo/2)+prevRt(p)))+" €)":"non c'è nulla da prenotare");logn(G,p.name+": «"+d.name+"» darebbe una prevendita gratis, ma "+why+".");if(!p.cpu)G.note="Effetto prevendita di «"+d.name.split(" · ")[0]+"» non usato: "+why+".";return false;}
     G.pending={type:"fx",kind:"pre",src:d,depth:depth};
@@ -823,11 +824,12 @@ const prevRt=p=>p.ch==="steo"?0:1;
 const prevCr=(p,ev,pr)=>p.ch==="steo"?Math.min(ev.costo,pr+1):pr;
 function doPrevendita(G,pi,uid){
   const p=G.players[pi];const ev=G.next.find(e=>e.uid===uid);
+  if(p.ch==="steo")return {ok:false,err:"Steone decide sempre all'ultimo: niente Prevendita"};
   if(p.used.prev)return {ok:false,err:"Hai già usato la Prevendita questo mese"};
   if(!ev||ev.reserved[pi]!==undefined)return {ok:false,err:"Già prenotato"};
   if(ev.tipo==="Vicino")return {ok:false,err:"I concerti vicini non hanno prevendita: ci sono posti per tutti"};
   const free=p.ch==="filo"&&!p.prevUsed;
-  const pr=free?Math.ceil(ev.costo/3):Math.ceil(ev.costo/2);
+  const pr=free?1:Math.ceil(ev.costo/2);
   const c=extra(G,"prev");
   if(pr+c+prevRt(p)>p.money)return {ok:false,err:"Servono "+(pr+c+prevRt(p))+" €"+(prevRt(p)?" (con 1 € di diritti di prevendita)":"")};
   p.used.prev=true;
@@ -887,7 +889,7 @@ function resolveConcert(G,p,L,c){
     else if(f==="pac")s.f+=5;
     else if(f==="roa"){s.f+=2;p.money+=2;}
     else if(f==="cono")s.f+=1;
-    else if(f==="sexy")s.f+=3;
+    else if(f==="sexy")s.f+=4;
     else if(f==="cant"){s.f+=2;storia=true;}
     else if(f==="foto"){if(ev.tipo==="Festival")s.f+=2;}
     else if(f==="fan"){if(ev.zona<=2)s.f+=3;}
@@ -965,7 +967,7 @@ function finalScores(G){
   });
 }
 function estFriend(f,ev){
-  const t={aff:1,pac:5,roa:3.5,cono:1.5,auto:1,sexy:1,alice:2,sara:2,cant:2,foto:ev.tipo==="Festival"?2:0,fan:ev.zona<=2?3:0,prev:0.5,cug:2,post:0.3,fid:2,col:1,test:3,tm:ev.merch?1:0,cz:0.4};
+  const t={aff:1,pac:5,roa:3.5,cono:1.5,auto:1,sexy:2,alice:2,sara:2,cant:2,foto:ev.tipo==="Festival"?2:0,fan:ev.zona<=2?3:0,prev:0.5,cug:2,post:0.3,fid:2,col:1,test:3,tm:ev.merch?1:0,cz:0.4};
   return t[f]||0;
 }
 function cpuWork(G,p){if(!p.used.lavoro){const r=doLavoro(G,p.i);if(r.ok)return;}doDivano(G,p.i);}
@@ -987,7 +989,7 @@ function cpuAct(G){
     if(best&&best.val>1.5){const r=doAttend(G,p.i,best.ev.uid,best.fr,!!(best.ev.merch&&p.money>=9));if(r.ok)return;}
   }
   if(p.ch==="vigne"&&!p.orgUsed&&rnd(3)>0){doOrganizza(G,p.i);return;}
-  if(p.ch==="filo"&&!p.prevUsed&&!p.used.prev&&G.month<8&&p.money>=3&&rnd(2)){const c=G.next.filter(e=>e.reserved[p.i]===undefined&&e.tipo!=="Vicino"&&e.costo>0&&Math.ceil(e.costo/3)+1+extra(G,"prev")<=p.money-2).sort((a,b)=>b.punti-a.punti)[0];if(c)doPrevendita(G,p.i,c.uid);}
+  if(p.ch==="filo"&&!p.prevUsed&&!p.used.prev&&G.month<8&&p.money>=3&&rnd(2)){const c=G.next.filter(e=>e.reserved[p.i]===undefined&&e.tipo!=="Vicino"&&e.costo>0&&1+1+extra(G,"prev")<=p.money-2).sort((a,b)=>b.punti-a.punti)[0];if(c)doPrevendita(G,p.i,c.uid);}
   if(p.money<=2&&!p.used.lavoro){cpuWork(G,p);return;}
   if(p.ch==="dani"&&p.money<DANI_DIV){doDivano(G,p.i);return;}
   if(p.routine>=2&&p.ch!=="dani"){doDivano(G,p.i);return;}
@@ -1131,7 +1133,7 @@ function runDie(){
   const fin=d.getAttribute("data-v"),cls=d.getAttribute("data-cls");
   let n=0;const iv=setInterval(()=>{d.textContent=1+Math.floor(Math.random()*6);n++;if(n>=14){clearInterval(iv);d.textContent=fin;d.classList.remove("roll");d.classList.add(cls);const r=document.getElementById("dres"),b=document.getElementById("dnext");if(r)r.style.visibility="visible";if(b)b.style.visibility="visible";}},90);
 }
-const VERSION="1.16";
+const VERSION="1.19";
 const CREDIT=`<div class="credit" title="Versione del gioco e autore">Gioco di Daniele Radavero · v${VERSION}</div>`;
 function introHTML(){
   return `<div class="intro"><div class="kick" style="font:700 13px var(--cond);letter-spacing:4px;color:var(--ac2);text-transform:uppercase">Stagione concerti</div><h1>DELICATESSEN</h1>
@@ -1391,7 +1393,7 @@ function gameHTML(){
     <button title="Peschi 2 amici e ne tieni 1." class="btn sm" ${c.used.amico?"disabled":""} onclick="UI.act('amico')">Amico${ex("amico")}</button>
     <button title="Riposi sul Divano: prendi euro e ti prepari al mese dopo." class="btn sm" onclick="UI.act('divano')">Divano ${EG(G.month===6?2:1)}</button>
     <button title="Rovisti in Soffitta: paghi 1 € (più 1 € per ogni pedina già presente) e peschi 1 carta. Metà cianfrusaglie, metà cimeli che danno un simbolo o 1 punto." class="btn sm" ${c.used.sof?"disabled":""} onclick="UI.act('sof')">Soffitta ${ER(1+(o.sof||0))}</button>
-    <button title="Prenoti un concerto del mese dopo pagando adesso." class="btn sm sec" ${(G.month>=8||c.used.prev)?"disabled":""} onclick="UI.act('prev')">Prevendita${(c.ch==="filo"&&!c.prevUsed)?" (gratis)":ex("prev")}</button>
+    <button title="${c.ch==="steo"?"Steone decide sempre all'ultimo: non può prenotare in prevendita.":"Prenoti un concerto del mese dopo pagando adesso."}" class="btn sm sec" ${(G.month>=8||c.used.prev||c.ch==="steo")?"disabled":""} onclick="UI.act('prev')">Prevendita${(c.ch==="filo"&&!c.prevUsed)?" (gratis)":ex("prev")}</button>
     ${(c.ch==="vigne"&&!c.orgUsed)?`<button class="btn sm sec" title="Serata in cantina: +2 punti, una volta al mese, non conta come concerto. Costa 1 pedina." onclick="UI.act('org')">Organizza</button>`:""}
     <button title="Non fai altro e passi il turno." class="btn sm sec" onclick="UI.act('passa')">Passa</button></div></div>`;
   }
@@ -1492,7 +1494,7 @@ function modalHTML0(){
   }
   if(m.type==="prev"){
     const p=cur(G);const fp=(p.ch==="filo"&&!p.prevUsed);const c=extra(G,"prev");
-    return `<div class="modalbg"><div class="modal"><h3>Prevendita</h3><p class="mu">Prenoti un evento del mese prossimo pagando ${fp?"un terzo del costo, senza usare pedina (solo Filo)":"metà costo"} ${prevRt(p)?"+ 1 € di diritti":"(Steone: niente diritti e 1 € di sconto sul biglietto, il posto lo trova comunque)"}${c?", più "+c+" € per lo spazio occupato":""}. Hai ${p.money} €.</p>`+G.next.map(e=>{const pr=Math.ceil(e.costo/(fp?3:2))+c+prevRt(p);const dis=e.reserved[p.i]!==undefined||pr>p.money;return e.tipo==="Vicino"?"":`<div class="opt ${dis?"dis":""}" ${dis?"":`onclick="UI.prevPick(${e.uid})"`}><div><b>${esc(e.name)}</b> · ${e.punti} pt<br><span class="mu">Ora ${pr} € · costo ${e.costo} € · ${e.pedine} pedine${e.reserved[p.i]!==undefined?" · già prenotato":""}</span></div></div>`;}).join("")+`<button class="btn sec" onclick="UI.closeModal()">Annulla</button></div></div>`;
+    return `<div class="modalbg"><div class="modal"><h3>Prevendita</h3><p class="mu">Prenoti un evento del mese prossimo pagando ${fp?"sempre 1 €, senza usare pedina (solo Filo)":"metà costo"} ${prevRt(p)?"+ 1 € di diritti":"(Steone: niente diritti e 1 € di sconto sul biglietto, il posto lo trova comunque)"}${c?", più "+c+" € per lo spazio occupato":""}. Hai ${p.money} €.</p>`+G.next.map(e=>{const pr=(fp?1:Math.ceil(e.costo/2))+c+prevRt(p);const dis=e.reserved[p.i]!==undefined||pr>p.money;return e.tipo==="Vicino"?"":`<div class="opt ${dis?"dis":""}" ${dis?"":`onclick="UI.prevPick(${e.uid})"`}><div><b>${esc(e.name)}</b> · ${e.punti} pt<br><span class="mu">Ora ${pr} € · costo ${e.costo} € · ${e.pedine} pedine${e.reserved[p.i]!==undefined?" · già prenotato":""}</span></div></div>`;}).join("")+`<button class="btn sec" onclick="UI.closeModal()">Annulla</button></div></div>`;
   }
   return "";
 }
