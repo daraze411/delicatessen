@@ -514,7 +514,7 @@ function refillMarket(G){
 }
 function cur(G){return G.players[G.order[G.turn]];}
 function newGame(cfg){FIDV=rnd(2)?"fid":"fid2";
-  const G={month:1,players:cfg.map((c,i)=>({i:i,name:c.name,cpu:!!c.cpu,ch:c.ch,money:(c.ch==="steo")?4:(c.ch==="seba"?4:(c.ch==="filo"?FILO_MONEY:(c.ch==="sando"?3:6))),orgUsed:false,prevUsed:false,sacUsed:false,concert2:null,used:{},points:0,pawns:4,pawnPenalty:0,friends:[],routine:0,discs:[],evSym:[],seen:[],ship:null,joker:false,spent:0,lastSpent:0,concert:null,boughtDisc:false,discDiscount:0})),
+  const G={month:1,players:cfg.map((c,i)=>({i:i,name:c.name,cpu:!!c.cpu,ch:c.ch,money:(c.ch==="steo")?4:(c.ch==="seba"?4:(c.ch==="filo"?FILO_MONEY:(c.ch==="sando"?3:6))),orgUsed:false,prevUsed:false,sacUsed:false,concert2:null,used:{},points:0,pawns:(cfg.length===2?3:4),pawnPenalty:0,friends:[],routine:0,discs:[],evSym:[],seen:[],ship:null,joker:false,spent:0,lastSpent:0,concert:null,boughtDisc:false,discDiscount:0})),
     evDeck:{S:shuffle(EV_DEFS.filter(e=>e.tipo==="Vicino").map(e=>e.id)),B:shuffle(EV_DEFS.filter(e=>e.tipo!=="Vicino").map(e=>e.id))},evDisc:{S:[],B:[]},frDeck:shuffle(Object.keys(FR).concat(Object.keys(FR).filter(k=>k!=="alice"&&k!=="sara"))),frDisc:[],dDeck:shuffle(poolNormal()),bDeck:shuffle(poolBand()),
     current:[],next:[],order:[],turn:0,phase:"turn",mlog:[],feed:[],occ:{lavoro:0,negozio:0,amico:0,prev:0,sof:0},uid:1,pending:null,final:null,recorded:false};
   G.market=[];refillMarket(G);
@@ -527,7 +527,7 @@ function newGame(cfg){FIDV=rnd(2)?"fid":"fid2";
   return G;
 }
 function startMonth(G){
-  G.players.forEach(p=>{p.concert=null;p.concert2=null;p.used={};p.orgUsed=false;p.prevUsed=false;p.sacUsed=false;if(G.month>1)p.money+=(p.ch==="seba"?2:1)+p.discs.filter(d=>d.fx==="ren").length;p.boughtDisc=false;p.pawns=4-p.pawnPenalty;p.pawnPenalty=0;});
+  G.players.forEach(p=>{p.concert=null;p.concert2=null;p.used={};p.orgUsed=false;p.prevUsed=false;p.sacUsed=false;if(G.month>1)p.money+=(p.ch==="seba"?2:1)+p.discs.filter(d=>d.fx==="ren").length;p.boughtDisc=false;p.pawns=MPAWNS(G)-p.pawnPenalty;p.pawnPenalty=0;});
   if(G.month>1){
     G.players.forEach(p=>{p.lastSpent=p.spent;p.spent=0;p.tb=rnd(1000);p.cPos=0;});
     const co=G.cOrd||[];co.forEach((i,k)=>{G.players[i].cPos=k+1;});
@@ -572,6 +572,7 @@ function afterAction(G){
   if(G.extraTurn!==null&&G.extraTurn!==undefined){const e=G.extraTurn;G.extraTurn=null;if(G.players[e].pawns>0){G.turn=G.order.indexOf(e);return;}}
   if(!advance(G))endMonth(G);
 }
+const MPAWNS=G=>G.pb||(G.players.length===2?3:4);
 function occupied(G,ev,exceptI){
   let n=0;
   G.players.forEach(q=>{
@@ -1133,7 +1134,7 @@ function runDie(){
   const fin=d.getAttribute("data-v"),cls=d.getAttribute("data-cls");
   let n=0;const iv=setInterval(()=>{d.textContent=1+Math.floor(Math.random()*6);n++;if(n>=14){clearInterval(iv);d.textContent=fin;d.classList.remove("roll");d.classList.add(cls);const r=document.getElementById("dres"),b=document.getElementById("dnext");if(r)r.style.visibility="visible";if(b)b.style.visibility="visible";}},90);
 }
-const VERSION="1.19";
+const VERSION="1.20";
 const CREDIT=`<div class="credit" title="Versione del gioco e autore">Gioco di Daniele Radavero · v${VERSION}</div>`;
 function introHTML(){
   return `<div class="intro"><div class="kick" style="font:700 13px var(--cond);letter-spacing:4px;color:var(--ac2);text-transform:uppercase">Stagione concerti</div><h1>DELICATESSEN</h1>
@@ -1229,7 +1230,7 @@ function homeHTML(){
   <h2>La musica del gioco</h2><div class="ost">${OST.map(o=>`<a class="btn sec" target="_blank" rel="noopener" href="${o[1]}" title="Apri la playlist su Spotify">${esc(o[0])}</a>`).join("")}</div>`;
 }
 const SUMHTML=`<ol class="sum">
-<li title="Ogni mese hai 4 pedine e, dal secondo mese, 1 € di rendita."><b>Ogni mese</b> hai 4 pedine e 1 € di rendita (dal 2° mese).</li>
+<li title="Ogni mese hai 4 pedine (3 se siete in 2) e, dal secondo mese, 1 € di rendita."><b>Ogni mese</b> hai 4 pedine (3 se siete in 2) e 1 € di rendita (dal 2° mese).</li>
 <li title="Un'azione a testa, a rotazione."><b>A turno</b> metti una pedina: 💼 Lavoro (soldi), 💿 Negozio (un disco), 🤝 Amico (una carta amico), 🎫 Prevendita (concerto del mese dopo) o 🛋 Divano.</li>
 <li title="Vicino costa poco, Lontano dà più punti."><b>Concerto</b>: ne fai uno al mese. Vicino = economico, Lontano = più punti. Porta un amico per il suo bonus.</li>
 <li title="Il dado può portarti un guaio."><b>Fine mese</b>: tiro dell'imprevisto, controllo degli obiettivi, si cambia stagione.</li>
@@ -1245,7 +1246,7 @@ function rulesHTML(){
   return `<div class="back"><button class="btn sec sm" onclick="UI.go('home')">← Indietro</button></div><h2>Come si gioca</h2>
   <button class="btn ${S.rsum?'':'sec'} sm" style="margin:6px 0" title="Mostra o nascondi il riassunto delle regole in pochi passi" onclick="UI.toggleSum()">${S.rsum?'Nascondi':'Riassunto in 6 passi'}</button>${S.rsum?SUMHTML:''}
   ${sec("🏆","Obiettivo",`<p>Fai più punti in <b>8 mesi</b> di concerti.</p><div class="mths">${SEASONS.map(x=>`<span title="${esc(x.m+": "+x.n+". "+x.d)}">${esc(x.m.slice(0,3))}</span>`).join("")}</div>`)}
-  ${sec("📅","Ogni mese",`<div class="big" title="Ogni mese hai 4 pedine e prendi 1 € di rendita (dal secondo mese).">🟡🟡🟡🟡 <small>4 pedine</small> &nbsp; 💶 <small>+1 € dal 2° mese</small></div><p>A turno metti una pedina su un'azione, finché tutti hanno finito. Ha la precedenza chi non è andato a un concerto il mese prima; poi chi ci è andato per ultimo.</p><p><b>Nota:</b> è sempre un turno a giocatore, a prescindere dal numero di pedine rimaste (chi ha finito le pedine salta il giro).</p>`)}
+  ${sec("📅","Ogni mese",`<div class="big" title="Ogni mese hai 4 pedine (3 se siete in 2) e prendi 1 € di rendita (dal secondo mese).">🟡🟡🟡🟡 <small>4 pedine (3 in due)</small> &nbsp; 💶 <small>+1 € dal 2° mese</small></div><p>A turno metti una pedina su un'azione, finché tutti hanno finito. Ha la precedenza chi non è andato a un concerto il mese prima; poi chi ci è andato per ultimo.</p><p><b>Nota:</b> è sempre un turno a giocatore, a prescindere dal numero di pedine rimaste (chi ha finito le pedine salta il giro).</p>`)}
   ${sec("🎤","Concerti",`<p>Ogni mese c'è un concerto per giocatore. Tu ne fai <b>uno</b>. Tocca una carta per andarci.</p>
    <div class="cmp"><div>${evCard(G,ev,false,false)}<p class="cap"><b>Vicino</b>: costa poco, posti per tutti. Ti dà una <b>Routine</b> (punti in meno a fine partita).</p></div>
    <div>${evCard(G,G.current[1],false,false)}<p class="cap"><b>Lontano</b> (anche festival e speciali): più punti, un solo posto. I più belli costano 2 pedine.</p></div></div>
@@ -1528,7 +1529,7 @@ function tutTurn(i){const G=S.G;G.turn=G.order.indexOf(i);}
 function tutMarket(G,list){G.market=list.map(tutDisc);}
 function tutStage(){
   const G=newGame([{name:"Vigne (tu)",ch:"vigne",cpu:false},{name:"Sandrone",ch:"sando",cpu:false}]);
-  G.players.forEach(p=>{p.money=6;p.friends=[];p.pawns=4;});
+  G.players.forEach(p=>{p.money=6;p.friends=[];p.pawns=4;});G.pb=4;
   tutMarket(G,["Obsidian","URGH","Clair Obscur","Permission To Land","Daddy's Home"]);
   G.current=[tutEv(G,3),tutEv(G,7)];G.next=[tutEv(G,21),tutEv(G,10)];
   G.order=[1,0];G.turn=1;G.mlog=[];G.feed=[];G.occ={lavoro:0,negozio:0,amico:0,prev:0,sof:0};G.pending=null;
@@ -1561,7 +1562,7 @@ const TUT=[
   act:()=>{tutTurn(0);UI.prevPick(S.G.next[1].uid);},hl:()=>document.querySelectorAll(".evs")[1]},
  {t:"Fine del mese",x:()=>"A fine mese si risolvono i concerti: punti, eventuali imprevisti e Routine. Poi inizierà un nuovo mese, con un nuovo evento attivo.",
   act:()=>{const G=S.G;if(G.phase==="turn")endMonth(G);S.modal=null;}},
- {t:"Secondo mese",x:()=>"All'inizio del mese i giocatori ricevono sempre 1 € e riprendono le 4 pedine.",
+ {t:"Secondo mese",x:()=>"All'inizio del mese i giocatori ricevono sempre 1 € e riprendono le 4 pedine (nel tutorial; nelle partite vere a 2 giocatori sono 3).",
   act:()=>{UI.nextMonth();const G=S.G;tutMarket(G,["Norna","URGH","Permission To Land","Viagr Aboys","Daddy's Home"]);G.order=[1,0];tutTurn(1);}},
  {t:"Concerto esaurito",x:()=>"Sandrone corre subito a prendere posto al concerto degli Show Me The Body (costo: 3 €, 2 pedine). Per tutti gli altri è ESAURITO, ma tu hai la prevendita: il tuo posto è salvo.",
   act:()=>{const G=S.G;UI.closeRound();tutTurn(1);doAttend(G,1,G.current[1].uid,[],false);tutTurn(0);},hl:()=>document.querySelectorAll(".evs")[0]},
