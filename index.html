@@ -95,6 +95,8 @@ p{margin:6px 0}
 .soldout.wide{left:0;border-radius:0 13px 0 0;text-align:center;font-size:10px;padding:3px 6px}
 .die{width:74px;height:74px;margin:10px auto;border-radius:16px;background:#f5f0e6;color:#1b1226;font:900 44px/74px system-ui;text-align:center;box-shadow:0 6px 0 #b9ad98,0 10px 22px #0008}
 .die.roll{animation:tumble .45s linear infinite}
+.qza{display:flex;flex-direction:column;gap:8px;max-width:420px;margin:0 auto}.qzb{text-align:left;white-space:normal;font-size:12.5px;padding:8px 10px;line-height:1.25}.qzbad{background:#7a1c1c!important;color:#fff!important;opacity:.7;text-decoration:line-through}
+.shake{animation:shk .45s}@keyframes shk{0%,100%{transform:translateX(0)}15%{transform:translateX(-14px) rotate(-1deg)}30%{transform:translateX(12px) rotate(1deg)}45%{transform:translateX(-10px)}60%{transform:translateX(8px)}75%{transform:translateX(-5px)}}
 @keyframes tumble{0%{transform:rotate(0) translateY(0)}25%{transform:rotate(90deg) translateY(-14px)}50%{transform:rotate(180deg) translateY(0)}75%{transform:rotate(270deg) translateY(-10px)}100%{transform:rotate(360deg) translateY(0)}}
 .die.hit{background:#ffd3d3;color:#8b0000}.die.ok{background:#d6f5d6;color:#0b5a0b}
 .chip.band{border-color:#ffb830;background:linear-gradient(135deg,#ffb83026,#ffb83008);box-shadow:0 0 0 1px #ffb83055 inset}
@@ -1086,7 +1088,7 @@ function render(){
   const app=document.getElementById("app");
   if(S.screen==="game"&&S.G&&S.G.phase==="report"&&S.G.rolls&&S.G.rolls.length&&(!S.dice||S.dice.m!==S.G.month))S.dice={m:S.G.month,i:0};
   let h="";
-  if(S.screen==="intro")h=introHTML();
+  if(S.screen==="intro")h=introHTML();else if(S.screen==="quiz")h=quizHTML();
   else if(S.screen==="home")h=homeHTML();
   else if(S.screen==="setup")h=setupHTML();
   else if(S.screen==="online")h=onlineHTML();
@@ -1134,12 +1136,36 @@ function runDie(){
   const fin=d.getAttribute("data-v"),cls=d.getAttribute("data-cls");
   let n=0;const iv=setInterval(()=>{d.textContent=1+Math.floor(Math.random()*6);n++;if(n>=14){clearInterval(iv);d.textContent=fin;d.classList.remove("roll");d.classList.add(cls);const r=document.getElementById("dres"),b=document.getElementById("dnext");if(r)r.style.visibility="visible";if(b)b.style.visibility="visible";}},90);
 }
-const VERSION="1.21";
+const VERSION="2.0";
 const CREDIT=`<div class="credit" title="Versione del gioco e autore">Gioco di Daniele Radavero · v${VERSION}</div>`;
 function introHTML(){
   return `<div class="intro"><div class="kick" style="font:700 13px var(--cond);letter-spacing:4px;color:var(--ac2);text-transform:uppercase">Stagione concerti</div><h1>DELICATESSEN</h1>
   <p>Il gioco da tavolo ispirato alla celebre chat di WhatsApp.</p>
-  <button class="btn" title="Entra nel gioco" onclick="UI.go('home')">Entra</button>${CREDIT}</div>`;
+  <button class="btn" title="Entra nel gioco" onclick="UI.go(quizOk()?'home':'quiz')">Entra</button>${CREDIT}</div>`;
+}
+const QUIZ_PASS="vigne";
+let QZ_OK=false;
+function quizOk(){if(QZ_OK)return true;try{if(localStorage.getItem("dlc_quiz")==="1"||sessionStorage.getItem("dlc_quiz")==="1")QZ_OK=true;}catch(e){}return QZ_OK;}
+const QUIZ=[
+{q:"Quanti litri di birra bevi in un anno, Vigne?",a:["0","Solo un paio, ma controvoglia.","Riempirebbe il letto del Mississippi.","Domanda trabocchetto: beve solo Sprite."],ok:2},
+{q:"Quanti appartamenti e hotel prenota Filo per il Rodburn?",a:["Non prenota mai.","Una dozzina.","Fa prenotare Alice.","20, e poi tira il dado di Dani per scegliere."],ok:1},
+{q:"Cosa piove di solito addosso a Daniele?",a:["Baci e abbracci.","Un mucchio di figa.","Gente.","La birra di Vigne."],ok:2},
+{q:"Per cosa è famoso Seba?",a:["Per la sua cazzimma.","Per i suoi panini esotici.","Per il suo odio verso gli animali.","Per fare da interprete a Dani."],ok:1},
+{q:"Nell'account Instagram di Sandrone si vede soprattutto...",a:["La birra di Vigne.","Il logopedista di Dani.","L'account Booking di Filo.","L'hashtag #birrette."],ok:3},
+{q:"Perché tutti amano Steone?",a:["Perché è bello.","Perché è molto bello.","Perché è ciccione.","Tutte le precedenti."],ok:3}
+];
+function quizHTML(){
+  const z=S.qz||(S.qz={i:-1,done:false});
+  const head=`<div class="kick" style="font:700 13px var(--cond);letter-spacing:4px;color:var(--ac2);text-transform:uppercase">Stagione concerti</div><h1>DELICATESSEN</h1>`;
+  if(z.done)return `<div class="intro qz">${head}<h3 style="margin:14px 0 4px">Complimenti, ce l'hai fatta!</h3><p>Adesso inserisci la parola d'ordine.</p>
+  <input class="inp" id="qz_pw" type="text" autocomplete="off" autocapitalize="off" placeholder="Parola d'ordine" style="max-width:240px;text-align:center" title="Scrivi la parola d'ordine" onkeydown="if(event.key==='Enter')UI.qzPw()">
+  <div style="margin-top:10px"><button class="btn" title="Controlla la parola d'ordine" onclick="UI.qzPw()">Entra</button></div>
+  <p class="mu" style="font-size:11px;margin-top:10px">Devi chiedere a Dani.</p>${CREDIT}</div>`;
+  if(z.i<0)return `<div class="intro qz">${head}<p style="font-weight:700;font-size:20px;margin:18px 0">Pensi di avere diritto a giocare a questo gioco?<br>Dimostralo.</p><button class="btn" title="Inizia il quiz" onclick="UI.qzStart()">Dimostralo</button>${CREDIT}</div>`;
+  const q=QUIZ[z.i];
+  return `<div class="intro qz qzq"><div class="kick" style="font:700 11px var(--cond);letter-spacing:3px;color:var(--ac2);text-transform:uppercase">DELICATESSEN</div>
+  <div class="mu" style="margin:10px 0 4px;font-size:12px">Domanda ${z.i+1} di ${QUIZ.length}</div><h3 style="margin:4px 0 12px;font-size:17px;line-height:1.25">${esc(q.q)}</h3>
+  <div class="qza">${q.a.map((t,k)=>`<button class="btn sec qzb" title="Rispondi: ${"ABCD"[k]}" onclick="UI.qzAns(${k},this)"><b>${"ABCD"[k]}</b> &nbsp;${esc(t)}</button>`).join("")}</div>${CREDIT}</div>`;
 }
 const OST=[["Delicatessen #1","https://open.spotify.com/playlist/7xFM9kI0kGxROXAQylhgHt"],["Delicatessen #2","https://open.spotify.com/playlist/2TMwQyCJfmmTJy40CHXbn5"],["Delicatessen #3","https://open.spotify.com/playlist/3jpHu70kaiuRv87ge3Kvdh"]];
 
@@ -1810,7 +1836,7 @@ const UI={
   setIcon(k){S.icon=k;lsSet("dlc_icon",k);applyIcon(k);render();},
   toggleSum(){S.rsum=!S.rsum;render();},
   fs(){const d=document,e=d.documentElement;try{if(d.fullscreenElement||d.webkitFullscreenElement){(d.exitFullscreen||d.webkitExitFullscreen).call(d);return;}const f=e.requestFullscreen||e.webkitRequestFullscreen;if(!f){S.toast="Schermo intero non disponibile qui. Su iPhone: Condividi → Aggiungi a Home.";render();return;}Promise.resolve(f.call(e)).catch(()=>{S.toast="Schermo intero non disponibile qui.";render();});}catch(x){S.toast="Schermo intero non disponibile qui.";render();}},
-  go(s){if(s==="setup")S.setup.ch=["","","",""];S.tut=null;S.screen=s;S.modal=null;S.msg="";S.msg2="";S.confirmReset=false;if(s!=="game"){clearTimeout(S.timer);}render();window.scrollTo(0,0);},
+  go(s){if(s==="quiz"&&quizOk())s="home";if(s==="setup")S.setup.ch=["","","",""];S.tut=null;S.screen=s;S.modal=null;S.msg="";S.msg2="";S.confirmReset=false;if(s!=="game"){clearTimeout(S.timer);}render();window.scrollTo(0,0);},
   setN(n){S.setup.n=n;render();},
   setCpu(i,v){S.setup.cpu[i]=v;render();},
   setCh(i,v){if(CH_OFF.indexOf(v)>=0)v="";S.setup.ch[i]=v;S.setup.err="";render();},
@@ -1873,6 +1899,10 @@ const UI={
   closeRound(){S.modal=null;render();},
   closeCpu(){S.modal=null;render();},
   nextMonth(){DO({t:"next"});S.modal=(S.G.phase==="turn")?{type:"round"}:null;render();window.scrollTo(0,0);},
+  qzStart(){S.qz.i=0;render();window.scrollTo(0,0);},
+  qzShake(){const e=document.querySelector(".qz");if(e){e.classList.remove("shake");void e.offsetWidth;e.classList.add("shake");}try{navigator.vibrate&&navigator.vibrate(200);}catch(_){}},
+  qzAns(k,b){const z=S.qz;if(k===QUIZ[z.i].ok){z.i++;if(z.i>=QUIZ.length)z.done=true;render();window.scrollTo(0,0);}else{if(b){b.classList.add("qzbad");b.disabled=true;}UI.qzShake();}},
+  qzPw(){const v=(document.getElementById("qz_pw").value||"").trim().toLowerCase();if(v===QUIZ_PASS){QZ_OK=true;lsSet("dlc_quiz","1");try{sessionStorage.setItem("dlc_quiz","1");}catch(e){}S.qz=null;UI.go("home");}else{document.getElementById("qz_pw").value="";UI.qzShake();}},
   tut(){tutStart();},
   tutNext(){tutGo(S.tut.i+1);},
   tutExit(){S.tut=null;UI.go('home');},
