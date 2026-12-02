@@ -1134,7 +1134,7 @@ function runDie(){
   const fin=d.getAttribute("data-v"),cls=d.getAttribute("data-cls");
   let n=0;const iv=setInterval(()=>{d.textContent=1+Math.floor(Math.random()*6);n++;if(n>=14){clearInterval(iv);d.textContent=fin;d.classList.remove("roll");d.classList.add(cls);const r=document.getElementById("dres"),b=document.getElementById("dnext");if(r)r.style.visibility="visible";if(b)b.style.visibility="visible";}},90);
 }
-const VERSION="1.20";
+const VERSION="1.21";
 const CREDIT=`<div class="credit" title="Versione del gioco e autore">Gioco di Daniele Radavero · v${VERSION}</div>`;
 function introHTML(){
   return `<div class="intro"><div class="kick" style="font:700 13px var(--cond);letter-spacing:4px;color:var(--ac2);text-transform:uppercase">Stagione concerti</div><h1>DELICATESSEN</h1>
@@ -1146,7 +1146,7 @@ const OST=[["Delicatessen #1","https://open.spotify.com/playlist/7xFM9kI0kGxROXA
 const IRO={"dani": "Gli piove la gente addosso.", "filo": "Ha prenotato già tutto. TUTTO.", "vigne": "Odia la verdura, e la verdura odia lui.", "steo": "Com'è bello abbracciarlo.", "seba": "Mastro Birraio. Prepara ottimi panini.", "sando": "Lo trovi ad un concerto. O in qualche stato dimenticato dagli atlanti."};
 function playHTML(){
   return `<div class="back"><button class="btn sec sm" onclick="UI.go('home')">← Indietro</button></div><h2>Gioca</h2><div class="menu" style="margin-top:6px">
-  <button class="btn" title="Parti con una nuova partita" onclick="UI.go('setup')">Nuova partita</button>
+  ${soloInfo()?`<button class="btn" title="Riprendi la partita contro il computer che avevi lasciato a metà (si salva da sola a ogni mossa)." onclick="UI.resumeSolo()">Riprendi la partita</button>`:""}<button class="btn${soloInfo()?" sec":""}" title="Parti con una nuova partita" onclick="UI.go('setup')">Nuova partita</button>
   <button class="btn sec" title="Gioca con amici a distanza, in diretta o a turni" onclick="UI.go('online')">Partita online</button>
   <button class="btn sec" title="Due round simulati passo passo: concerti, negozio con effetti, prevendita." onclick="UI.tut()">Tutorial · 2 round simulati</button>
   <button class="btn sec" title="Il regolamento illustrato" onclick="UI.go('rules')">Come si gioca</button></div>`;
@@ -1222,7 +1222,7 @@ function homeHTML(){
   return `<div class="poster"><div class="kick">Stagione concerti · 8 mesi<span class="kk"> · </span><span class="kp">2-4 giocatori</span></div><h1>DELICATESSEN</h1>
   <p class="mu">Concerti, dischi, amici e bassisti volanti.</p>
   <div class="eq">${"<i></i>".repeat(18)}</div></div>
-  <div class="menu"><button class="btn" title="Nuova partita, tutorial e regole" onclick="UI.go('play')">Gioca</button>${S.net||lsGet("dlc_room","")?`<button class="btn sec" title="Torna alla tua partita online" onclick="${S.net&&S.net.started&&S.G?"UI.go('game')":"ON.resume()"}">Riprendi partita online</button>`:""}
+  <div class="menu">${soloInfo()?`<button class="btn" title="Riprendi la partita contro il computer che avevi lasciato a metà (si salva da sola a ogni mossa)." onclick="UI.resumeSolo()">Riprendi la partita</button>`:""}<button class="btn${soloInfo()?" sec":""}" title="Nuova partita, tutorial e regole" onclick="UI.go('play')">Gioca</button>${S.net||lsGet("dlc_room","")?`<button class="btn sec" title="Torna alla tua partita online" onclick="${S.net&&S.net.started&&S.G?"UI.go('game')":"ON.resume()"}">Riprendi partita online</button>`:""}
   <button class="btn sec" title="I sei personaggi giocabili, con il loro tratto" onclick="UI.go('prot')">I protagonisti</button>
   <button class="btn sec" title="Tutti gli amici che puoi chiamare ai concerti" onclick="UI.go('amici')">Gli amici</button>
   <button class="btn sec" title="Le playlist del gioco su Spotify" onclick="UI.go('musica')">La musica</button>
@@ -1801,7 +1801,9 @@ function netBanner(G){
   return h;
 }
 
-function DO(a){if(S.net&&S.log)return netDO(a);const r=applyAct(S.G,a);if(r.ok!==false&&S.log)S.log.push(a);return r;}
+function soloSave(){try{if(S.net||!S.log||!S.G||S.tut||!S.cfg)return;if(S.G.phase==="end")localStorage.removeItem("dlc_solo");else localStorage.setItem("dlc_solo",JSON.stringify({seed:S.seed,cfg:S.cfg,log:S.log}));}catch(e){}}
+function soloInfo(){try{const o=JSON.parse(lsGet("dlc_solo","null"));return o&&o.cfg?o:null;}catch(e){return null;}}
+function DO(a){if(S.net&&S.log)return netDO(a);const r=applyAct(S.G,a);if(r.ok!==false&&S.log){S.log.push(a);soloSave();}return r;}
 const UI={
   mt(k){S.mt=k;render();},
   ms(v){S.ms=v;render();},
@@ -1820,8 +1822,9 @@ const UI={
     S.setup.err="";
     const free=shuffle(Object.keys(CH).filter(k=>chosen.indexOf(k)<0&&CH_OFF.indexOf(k)<0));
     const cfg=cpu.map((c,i)=>{const ch=S.setup.ch[i]||free.pop();return {name:CH[ch].n+(humans===1&&!c?" (tu)":""),cpu:c,ch:ch};});
-    S.hp={};S.hpN={};S.dn={};S.attP={};S.attN={};S.seed=(Math.random()*4294967296)>>>0;S.cfg=cfg;S.log=[];seedRng(S.seed);S.G=newGame(cfg);S.screen="game";S.modal=S.G.phase==="turn"?{type:"round"}:null;render();window.scrollTo(0,0);
+    S.hp={};S.hpN={};S.dn={};S.attP={};S.attN={};S.seed=(Math.random()*4294967296)>>>0;S.cfg=cfg;S.log=[];seedRng(S.seed);S.G=newGame(cfg);S.screen="game";S.modal=S.G.phase==="turn"?{type:"round"}:null;soloSave();render();window.scrollTo(0,0);
   },
+  resumeSolo(){const o=soloInfo();if(!o)return;try{S.hp={};S.hpN={};S.dn={};S.attP={};S.attN={};S.net=null;S.tut=null;S.seed=o.seed;S.cfg=o.cfg;S.log=o.log.slice();S.G=replayGame(o.cfg,o.seed,o.log);S.dice=null;S.modal=null;S.screen="game";S.toast="Partita ripresa";render();window.scrollTo(0,0);}catch(e){try{localStorage.removeItem("dlc_solo");}catch(_){}S.screen="home";S.toast="Partita non recuperabile";render();}},
   openEv(uid){const p=cur(S.G);if(p.cpu||S.G.phase!=="turn")return;S.modal={type:"ev",uid:uid,fr:[],merch:false};render();},
   toggleFr(f){const m=S.modal;const i=m.fr.indexOf(f);if(i>=0)m.fr.splice(i,1);else m.fr.push(f);render();},
   togglePen(){S.modal.pen=!S.modal.pen;render();},
