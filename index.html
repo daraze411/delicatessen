@@ -96,6 +96,8 @@ p{margin:6px 0}
 .die{width:74px;height:74px;margin:10px auto;border-radius:16px;background:#f5f0e6;color:#1b1226;font:900 44px/74px system-ui;text-align:center;box-shadow:0 6px 0 #b9ad98,0 10px 22px #0008}
 .die.roll{animation:tumble .45s linear infinite}
 .qza{display:flex;flex-direction:column;gap:8px;max-width:420px;margin:0 auto}.qzb{text-align:left;white-space:normal;font-size:12.5px;padding:8px 10px;line-height:1.25}.qzbad{background:#7a1c1c!important;color:#fff!important;opacity:.7;text-decoration:line-through}
+.intro .qza .qzb{font-size:13px!important;padding:8px 12px!important;line-height:1.25;letter-spacing:.3px;min-height:0;margin:0;width:100%}
+.intro.qzq h3{font-size:16px!important}
 .shake{animation:shk .45s}@keyframes shk{0%,100%{transform:translateX(0)}15%{transform:translateX(-14px) rotate(-1deg)}30%{transform:translateX(12px) rotate(1deg)}45%{transform:translateX(-10px)}60%{transform:translateX(8px)}75%{transform:translateX(-5px)}}
 @keyframes tumble{0%{transform:rotate(0) translateY(0)}25%{transform:rotate(90deg) translateY(-14px)}50%{transform:rotate(180deg) translateY(0)}75%{transform:rotate(270deg) translateY(-10px)}100%{transform:rotate(360deg) translateY(0)}}
 .die.hit{background:#ffd3d3;color:#8b0000}.die.ok{background:#d6f5d6;color:#0b5a0b}
@@ -1136,7 +1138,7 @@ function runDie(){
   const fin=d.getAttribute("data-v"),cls=d.getAttribute("data-cls");
   let n=0;const iv=setInterval(()=>{d.textContent=1+Math.floor(Math.random()*6);n++;if(n>=14){clearInterval(iv);d.textContent=fin;d.classList.remove("roll");d.classList.add(cls);const r=document.getElementById("dres"),b=document.getElementById("dnext");if(r)r.style.visibility="visible";if(b)b.style.visibility="visible";}},90);
 }
-const VERSION="2.1";
+const VERSION="2.3";
 const CREDIT=`<div class="credit" title="Versione del gioco e autore">Gioco di Daniele Radavero · v${VERSION}</div>`;
 function introHTML(){
   return `<div class="intro"><div class="kick" style="font:700 13px var(--cond);letter-spacing:4px;color:var(--ac2);text-transform:uppercase">Stagione concerti</div><h1>DELICATESSEN</h1>
@@ -1155,12 +1157,13 @@ const QUIZ=[
 ];
 function quizHTML(){
   const z=S.qz||(S.qz={i:-1,done:false});
+  const back=`<div class="back" style="text-align:left"><button class="btn sec sm" title="Torna indietro" onclick="UI.qzBack()">← Indietro</button></div>`;
   const head=`<div class="kick" style="font:700 13px var(--cond);letter-spacing:4px;color:var(--ac2);text-transform:uppercase">Stagione concerti</div><h1>DELICATESSEN</h1>`;
-  if(z.done)return `<div class="intro qz">${head}<h3 style="margin:14px 0 4px">Complimenti, ce l'hai fatta!</h3><p>Hai diritto a giocare a questo gioco.</p>
+  if(z.done)return `${back}<div class="intro qz">${head}<h3 style="margin:14px 0 4px">Complimenti, ce l'hai fatta!</h3><p>Hai diritto a giocare a questo gioco.</p>
   <div style="margin-top:10px"><button class="btn" title="Entra nel menù principale" onclick="UI.qzEnter()">Entra</button></div>${CREDIT}</div>`;
-  if(z.i<0)return `<div class="intro qz">${head}<p style="font-weight:700;font-size:20px;margin:18px 0">Pensi di avere diritto a giocare a questo gioco?<br>Dimostralo.</p><button class="btn" title="Inizia il quiz" onclick="UI.qzStart()">Dimostralo</button>${CREDIT}</div>`;
+  if(z.i<0)return `${back}<div class="intro qz">${head}<p style="font-weight:700;font-size:20px;margin:18px 0">Pensi di avere diritto a giocare a questo gioco?<br>Dimostralo.</p><button class="btn" title="Inizia il quiz" onclick="UI.qzStart()">Dimostralo</button>${CREDIT}</div>`;
   const q=QUIZ[z.i];
-  return `<div class="intro qz qzq"><div class="kick" style="font:700 11px var(--cond);letter-spacing:3px;color:var(--ac2);text-transform:uppercase">DELICATESSEN</div>
+  return `${back}<div class="intro qz qzq"><div class="kick" style="font:700 11px var(--cond);letter-spacing:3px;color:var(--ac2);text-transform:uppercase">DELICATESSEN</div>
   <div class="mu" style="margin:10px 0 4px;font-size:12px">Domanda ${z.i+1} di ${QUIZ.length}</div><h3 style="margin:4px 0 12px;font-size:17px;line-height:1.25">${esc(q.q)}</h3>
   <div class="qza">${q.a.map((t,k)=>`<button class="btn sec qzb" title="Rispondi: ${"ABCD"[k]}" onclick="UI.qzAns(${k},this)"><b>${"ABCD"[k]}</b> &nbsp;${esc(t)}</button>`).join("")}</div>${CREDIT}</div>`;
 }
@@ -1897,6 +1900,7 @@ const UI={
   closeRound(){S.modal=null;render();},
   closeCpu(){S.modal=null;render();},
   nextMonth(){DO({t:"next"});S.modal=(S.G.phase==="turn")?{type:"round"}:null;render();window.scrollTo(0,0);},
+  qzBack(){const z=S.qz;if(z&&z.i>0&&!z.done){z.i--;render();}else{S.qz=null;UI.go(quizOk()?"home":"intro");}},
   qzStart(){S.qz.i=0;render();window.scrollTo(0,0);},
   qzShake(){const e=document.querySelector(".qz");if(e){e.classList.remove("shake");void e.offsetWidth;e.classList.add("shake");}try{navigator.vibrate&&navigator.vibrate(200);}catch(_){}},
   qzAns(k,b){const z=S.qz;if(k===QUIZ[z.i].ok){z.i++;if(z.i>=QUIZ.length)z.done=true;render();window.scrollTo(0,0);}else{if(b){b.classList.add("qzbad");b.disabled=true;}UI.qzShake();}},
