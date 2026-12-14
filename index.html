@@ -1136,14 +1136,13 @@ function runDie(){
   const fin=d.getAttribute("data-v"),cls=d.getAttribute("data-cls");
   let n=0;const iv=setInterval(()=>{d.textContent=1+Math.floor(Math.random()*6);n++;if(n>=14){clearInterval(iv);d.textContent=fin;d.classList.remove("roll");d.classList.add(cls);const r=document.getElementById("dres"),b=document.getElementById("dnext");if(r)r.style.visibility="visible";if(b)b.style.visibility="visible";}},90);
 }
-const VERSION="2.0";
+const VERSION="2.1";
 const CREDIT=`<div class="credit" title="Versione del gioco e autore">Gioco di Daniele Radavero · v${VERSION}</div>`;
 function introHTML(){
   return `<div class="intro"><div class="kick" style="font:700 13px var(--cond);letter-spacing:4px;color:var(--ac2);text-transform:uppercase">Stagione concerti</div><h1>DELICATESSEN</h1>
   <p>Il gioco da tavolo ispirato alla celebre chat di WhatsApp.</p>
   <button class="btn" title="Entra nel gioco" onclick="UI.go(quizOk()?'home':'quiz')">Entra</button>${CREDIT}</div>`;
 }
-const QUIZ_PASS="vigne";
 let QZ_OK=false;
 function quizOk(){if(QZ_OK)return true;try{if(localStorage.getItem("dlc_quiz")==="1"||sessionStorage.getItem("dlc_quiz")==="1")QZ_OK=true;}catch(e){}return QZ_OK;}
 const QUIZ=[
@@ -1157,10 +1156,8 @@ const QUIZ=[
 function quizHTML(){
   const z=S.qz||(S.qz={i:-1,done:false});
   const head=`<div class="kick" style="font:700 13px var(--cond);letter-spacing:4px;color:var(--ac2);text-transform:uppercase">Stagione concerti</div><h1>DELICATESSEN</h1>`;
-  if(z.done)return `<div class="intro qz">${head}<h3 style="margin:14px 0 4px">Complimenti, ce l'hai fatta!</h3><p>Adesso inserisci la parola d'ordine.</p>
-  <input class="inp" id="qz_pw" type="text" autocomplete="off" autocapitalize="off" placeholder="Parola d'ordine" style="max-width:240px;text-align:center" title="Scrivi la parola d'ordine" onkeydown="if(event.key==='Enter')UI.qzPw()">
-  <div style="margin-top:10px"><button class="btn" title="Controlla la parola d'ordine" onclick="UI.qzPw()">Entra</button></div>
-  <p class="mu" style="font-size:11px;margin-top:10px">Devi chiedere a Dani.</p>${CREDIT}</div>`;
+  if(z.done)return `<div class="intro qz">${head}<h3 style="margin:14px 0 4px">Complimenti, ce l'hai fatta!</h3><p>Hai diritto a giocare a questo gioco.</p>
+  <div style="margin-top:10px"><button class="btn" title="Entra nel menù principale" onclick="UI.qzEnter()">Entra</button></div>${CREDIT}</div>`;
   if(z.i<0)return `<div class="intro qz">${head}<p style="font-weight:700;font-size:20px;margin:18px 0">Pensi di avere diritto a giocare a questo gioco?<br>Dimostralo.</p><button class="btn" title="Inizia il quiz" onclick="UI.qzStart()">Dimostralo</button>${CREDIT}</div>`;
   const q=QUIZ[z.i];
   return `<div class="intro qz qzq"><div class="kick" style="font:700 11px var(--cond);letter-spacing:3px;color:var(--ac2);text-transform:uppercase">DELICATESSEN</div>
@@ -1252,7 +1249,8 @@ function homeHTML(){
   <button class="btn sec" title="I sei personaggi giocabili, con il loro tratto" onclick="UI.go('prot')">I protagonisti</button>
   <button class="btn sec" title="Tutti gli amici che puoi chiamare ai concerti" onclick="UI.go('amici')">Gli amici</button>
   <button class="btn sec" title="Le playlist del gioco su Spotify" onclick="UI.go('musica')">La musica</button>
-  <button class="btn sec" title="Le tue statistiche e il codice di salvataggio" onclick="UI.go('stats')">Le tue partite<span class="sub">${t.t?t.t+" partite · "+t.v+" vittorie":"Ancora nessuna partita"}</span></button></div>
+  <button class="btn sec" title="Le tue statistiche e il codice di salvataggio" onclick="UI.go('stats')">Le tue partite<span class="sub">${t.t?t.t+" partite · "+t.v+" vittorie":"Ancora nessuna partita"}</span></button>
+  <button class="btn sec" title="Rifai il quiz d'ingresso, se vuoi dimostrare di nuovo di essere degno" onclick="UI.qzRedo()">Rifai il quiz</button></div>
   <h2>La musica del gioco</h2><div class="ost">${OST.map(o=>`<a class="btn sec" target="_blank" rel="noopener" href="${o[1]}" title="Apri la playlist su Spotify">${esc(o[0])}</a>`).join("")}</div>`;
 }
 const SUMHTML=`<ol class="sum">
@@ -1902,7 +1900,8 @@ const UI={
   qzStart(){S.qz.i=0;render();window.scrollTo(0,0);},
   qzShake(){const e=document.querySelector(".qz");if(e){e.classList.remove("shake");void e.offsetWidth;e.classList.add("shake");}try{navigator.vibrate&&navigator.vibrate(200);}catch(_){}},
   qzAns(k,b){const z=S.qz;if(k===QUIZ[z.i].ok){z.i++;if(z.i>=QUIZ.length)z.done=true;render();window.scrollTo(0,0);}else{if(b){b.classList.add("qzbad");b.disabled=true;}UI.qzShake();}},
-  qzPw(){const v=(document.getElementById("qz_pw").value||"").trim().toLowerCase();if(v===QUIZ_PASS){QZ_OK=true;lsSet("dlc_quiz","1");try{sessionStorage.setItem("dlc_quiz","1");}catch(e){}S.qz=null;UI.go("home");}else{document.getElementById("qz_pw").value="";UI.qzShake();}},
+  qzEnter(){QZ_OK=true;lsSet("dlc_quiz","1");try{sessionStorage.setItem("dlc_quiz","1");}catch(e){}S.qz=null;UI.go("home");},
+  qzRedo(){S.qz={i:-1,done:false};S.tut=null;S.modal=null;S.screen="quiz";render();window.scrollTo(0,0);},
   tut(){tutStart();},
   tutNext(){tutGo(S.tut.i+1);},
   tutExit(){S.tut=null;UI.go('home');},
